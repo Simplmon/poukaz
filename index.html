@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vyzdvihnutie odmeny</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #ffb3b3;
+      background-image: radial-gradient(circle, #ffffff 2px, transparent 2px);
+      background-size: 30px 30px;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 48px 40px;
+      width: 400px;
+      text-align: center;
+      box-shadow: 0 12px 40px rgba(180,0,0,0.15);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, #e74c3c, #ff8a80, #e74c3c);
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      color: #c0392b;
+      margin-bottom: 8px;
+    }
+
+    p.subtitle {
+      font-size: 0.88rem;
+      color: #999;
+      margin-bottom: 32px;
+    }
+
+    .code-label {
+      font-size: 0.75rem;
+      color: #aaa;
+      text-align: left;
+      margin-bottom: 6px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      display: block;
+    }
+
+    input#codeInput {
+      width: 100%;
+      padding: 16px;
+      font-size: 1.8rem;
+      letter-spacing: 10px;
+      text-align: center;
+      background: #fdf5f5;
+      border: 2px solid #f5c6c6;
+      border-radius: 12px;
+      color: #c0392b;
+      outline: none;
+      font-family: 'DM Sans', monospace;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    input#codeInput::placeholder { color: #f0b0b0; letter-spacing: 6px; }
+    input#codeInput:focus {
+      border-color: #e74c3c;
+      box-shadow: 0 0 0 4px rgba(231,76,60,0.1);
+    }
+
+    button#submitBtn {
+      margin-top: 20px;
+      width: 100%;
+      padding: 15px;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+      background: linear-gradient(135deg, #e74c3c, #c0392b);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      letter-spacing: 0.03em;
+    }
+
+    button#submitBtn:hover { opacity: 0.9; }
+    button#submitBtn:active { transform: scale(0.98); }
+    button#submitBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .result {
+      margin-top: 20px;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .result.used {
+      background: #fff8e1;
+      border: 1.5px solid #ffe082;
+      color: #f57f17;
+    }
+
+    .result.error {
+      background: #fdecea;
+      border: 1.5px solid #f5c6c6;
+      color: #c0392b;
+    }
+
+    .success-state {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 0 10px;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .gift-emoji {
+      font-size: 6rem;
+      line-height: 1;
+      margin-bottom: 24px;
+      animation: bounce 0.6s ease 0.2s both;
+    }
+
+    @keyframes bounce {
+      0% { transform: scale(0); opacity: 0; }
+      60% { transform: scale(1.2); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+
+    .success-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: #27ae60;
+      margin-bottom: 8px;
+    }
+
+    .success-sub {
+      font-size: 0.9rem;
+      color: #888;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div id="mainView">
+      <h1>🎁 Vyzdvihnutie odmeny</h1>
+      <p class="subtitle">Zadaj 9-miestny číselný kód z poukážky</p>
+
+      <label class="code-label">Kód z poukážky</label>
+      <input
+        type="text"
+        id="codeInput"
+        maxlength="9"
+        placeholder="000000000"
+        inputmode="numeric"
+        oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+      >
+
+      <button id="submitBtn" onclick="overKod()">Overiť kód</button>
+      <div class="result" id="result"></div>
+    </div>
+
+    <div class="success-state" id="successView">
+      <div class="gift-emoji">🎁</div>
+      <div class="success-title">Kód bol prijatý!</div>
+      <div class="success-sub">Teraz si môžeš vyzdvihnúť odmenu.</div>
+    </div>
+  </div>
+
+  <script>
+    const OWNER = 'Simplmon';
+    const REPO = 'poukazky';
+    const FILE = 'used-codes.txt';
+    const TOKEN = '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';
+
+    async function getFileInfo() {
+      const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE}`, {
+        headers: {
+          'Authorization': `Bearer ${TOKEN}`,
+          'Accept': 'application/vnd.github+json'
+        }
+      });
+      if (res.status === 404) return { content: '', sha: null };
+      if (!res.ok) throw new Error('Chyba pri načítaní: ' + res.status);
+      const data = await res.json();
+      return { content: atob(data.content.replace(/\n/g, '')), sha: data.sha };
+    }
+
+    async function writeFile(content, sha) {
+      const body = { message: 'Použitý kód', content: btoa(content) };
+      if (sha) body.sha = sha;
+      const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE}`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${TOKEN}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error('Chyba pri zápise: ' + res.status);
+    }
+
+    function showResult(msg, type) {
+      const el = document.getElementById('result');
+      el.textContent = msg;
+      el.className = 'result ' + type;
+      el.style.display = 'block';
+    }
+
+    async function overKod() {
+      const kod = document.getElementById('codeInput').value.trim();
+      const btn = document.getElementById('submitBtn');
+      document.getElementById('result').style.display = 'none';
+
+      if (kod.length !== 9) { showResult('Chybný kód', 'error'); return; }
+      if (kod.includes('3')) { showResult('Chybný kód', 'error'); return; }
+      if (new Set(kod.split('')).size !== 9) { showResult('Chybný kód', 'error'); return; }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Overujem...';
+
+      try {
+        const { content, sha } = await getFileInfo();
+        const usedCodes = content.split('\n').map(l => l.trim()).filter(Boolean);
+
+        if (usedCodes.includes(kod)) {
+          showResult('Kód už bol použitý.', 'used');
+          btn.disabled = false;
+          btn.textContent = 'Overiť kód';
+          return;
+        }
+
+        const newContent = (content ? content.trimEnd() + '\n' : '') + kod + '\n';
+        await writeFile(newContent, sha);
+
+        document.getElementById('mainView').style.display = 'none';
+        document.getElementById('successView').style.display = 'flex';
+
+      } catch (err) {
+        showResult('Chyba: ' + err.message, 'error');
+        btn.disabled = false;
+        btn.textContent = 'Overiť kód';
+      }
+    }
+
+    document.getElementById('codeInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') overKod();
+    });
+  </script>
+</body>
+</html>
